@@ -565,6 +565,7 @@ const gameState = {
         // equipment slots used by the bag interface
         equipment: {
             weapon: null,
+            helmet: null,
             armor: null,
             gloves: null,
             boots: null,
@@ -1518,34 +1519,93 @@ function closeCommandersModal() {
 }
 
 // ---------- Shop Items ----------
-const shopEquipment = [
-    // Weapons
-    { id: 'shop-w1', name: 'Iron Sword', type: 'equipment', subType: 'weapon', rank: 'E', icon: '⚔️', price: 100, stats: { ATK: 2 } },
-    { id: 'shop-w2', name: 'Steel Blade', type: 'equipment', subType: 'weapon', rank: 'D', icon: '⚔️', price: 500, stats: { ATK: 4 } },
-    { id: 'shop-w3', name: 'Enchanted Sword', type: 'equipment', subType: 'weapon', rank: 'C', icon: '⚔️', price: 2000, stats: { ATK: 7 }, onHitEffect: { type: 'bleed', damagePerTurn: 3, duration: 2, chance: 0.2 } },
-    { id: 'shop-w4', name: 'Magic Blade', type: 'equipment', subType: 'weapon', rank: 'B', icon: '⚔️', price: 10000, stats: { ATK: 11 }, onHitEffect: { type: 'burn', damagePerTurn: 6, duration: 2, chance: 0.3 } },
-    { id: 'shop-w5', name: 'Mythic Sword', type: 'equipment', subType: 'weapon', rank: 'A', icon: '⚔️', price: 50000, stats: { ATK: 16 }, onHitEffect: { type: 'poison', damagePerTurn: 10, duration: 2, chance: 0.4 } },
-    { id: 'shop-w6', name: 'Legendary Sword', type: 'equipment', subType: 'weapon', rank: 'S', icon: '⚔️', price: 200000, stats: { ATK: 22 }, onHitEffect: { type: 'bleed', damagePerTurn: 15, duration: 2, chance: 0.5 } },  
+const shopEquipment = [ 
+    // Helmets (E-D-C ranks + S rank quest variant)
+    { id: 'shop-h1', name: 'Leather Cap', type: 'equipment', subType: 'helmet', rank: 'E', icon: '⛑️', price: 50, stats: { vit: 2 } },
+    { id: 'shop-h2', name: 'Iron Helmet', type: 'equipment', subType: 'helmet', rank: 'D', icon: '⛑️', price: 100, stats: { vit: 4, damageReduction: 0.03 } },
+    { id: 'shop-h3', name: 'Steel Helm', type: 'equipment', subType: 'helmet', rank: 'C', icon: '⛑️', price: 300, stats: { vit: 7, damageReduction: 0.05 } },
+    { id: 'shop-h4', name: 'Red Knight\'s Helmet', type: 'equipment', subType: 'helmet', rank: 'S', icon: '⛑️', price: 15000, stats: { str: 30, vit: 15, damageReduction: 0.15 } },
+    
+    // === WEAPONS BY TYPE ===
+    // Swords (Kiếm đơn) - Single blade, balanced
+    { id: 'shop-w-sword-e', name: 'Wooden Sword', type: 'equipment', subType: 'weapon', weaponType: 'sword', rank: 'E', icon: '⚔️', price: 80, stats: { ATK: 1 } },
+    { id: 'shop-w-sword-d', name: 'Iron Sword', type: 'equipment', subType: 'weapon', weaponType: 'sword', rank: 'D', icon: '⚔️', price: 600, stats: { ATK: 4 } },
+    { id: 'shop-w-sword-c', name: 'Steel Sword', type: 'equipment', subType: 'weapon', weaponType: 'sword', rank: 'C', icon: '⚔️', price: 800, stats: { ATK: 12, str: 2 } },
+    { id: 'shop-w-sword-b', name: 'Mithril Sword', type: 'equipment', subType: 'weapon', weaponType: 'sword', rank: 'B', icon: '⚔️', price: 1200, stats: { ATK: 30, str: 5 } },
+    { id: 'shop-w-sword-a', name: 'Legendary Sword', type: 'equipment', subType: 'weapon', weaponType: 'sword', rank: 'A', icon: '⚔️', price: 5500, stats: { ATK: 50, str: 8 } },
+    
+    // Rapiers (Rapier) - Fast, precision strikes
+    { id: 'shop-w-rapier-c', name: 'Elegant Rapier', type: 'equipment', subType: 'weapon', weaponType: 'rapier', rank: 'C', icon: '🗡️', price: 300, stats: { ATK: 10, per: 4 } },
+    { id: 'shop-w-rapier-b', name: 'Duelist\'s Rapier', type: 'equipment', subType: 'weapon', weaponType: 'rapier', rank: 'B', icon: '🗡️', price: 1400, stats: { ATK: 28, per: 8 } },
+    { id: 'shop-w-rapier-a', name: 'Grand Master Rapier', type: 'equipment', subType: 'weapon', weaponType: 'rapier', rank: 'A', icon: '🗡️', price: 6000, stats: { ATK: 45, per: 12 } },
+    
+    // Greatswords (Đại Kiếm) - Slow, heavy damage
+    { id: 'shop-w-gs-d', name: 'Heavy Saber', type: 'equipment', subType: 'weapon', weaponType: 'greatsword', rank: 'D', icon: '⚔️', price: 200, stats: { ATK: 7, str: 3 } },
+    { id: 'shop-w-gs-c', name: 'Claymore', type: 'equipment', subType: 'weapon', weaponType: 'greatsword', rank: 'C', icon: '⚔️', price: 500, stats: { ATK: 22, str: 6 } },
+    { id: 'shop-w-gs-b', name: 'Executioner\'s Axe', type: 'equipment', subType: 'weapon', weaponType: 'greatsword', rank: 'B', icon: '⚔️', price: 1600, stats: { ATK: 50, str: 10 } },
+    { id: 'shop-w-gs-a', name: 'Titan\'s Cleaver', type: 'equipment', subType: 'weapon', weaponType: 'greatsword', rank: 'A', icon: '⚔️', price: 7000, stats: { ATK: 70, str: 15 } },
+    
+    // Daggers (Dao găm) - Fast attacks, piercing
+    { id: 'shop-w-dagger-e', name: 'Rusty Dagger', type: 'equipment', subType: 'weapon', weaponType: 'dagger', rank: 'E', icon: '🔪', price: 60, stats: { ATK: 2, per: 1 }, onHitEffects: [{ type: 'bleed', damagePerTurn: 2, duration: 1, chance: 0.3 }] },
+    { id: 'shop-w-dagger-d', name: 'Bone Dagger', type: 'equipment', subType: 'weapon', weaponType: 'dagger', rank: 'D', icon: '🔪', price: 500, stats: { ATK: 5, per: 2 }, onHitEffects: [{ type: 'bleed', damagePerTurn: 3, duration: 2, chance: 0.35 }] },
+    { id: 'shop-w-dagger-c', name: 'Poison Dagger', type: 'equipment', subType: 'weapon', weaponType: 'dagger', rank: 'C', icon: '🔪', price: 800, stats: { ATK: 14, per: 4 }, onHitEffects: [{ type: 'poison', damagePerTurn: 4, duration: 3, chance: 0.4 }] },
+    { id: 'shop-w-dagger-b', name: 'Assassin\'s Blade', type: 'equipment', subType: 'weapon', weaponType: 'dagger', rank: 'B', icon: '🔪', price: 1300, stats: { ATK: 35, per: 7 }, onHitEffects: [{ type: 'poison', damagePerTurn: 6, duration: 3, chance: 0.45 }] },
+    { id: 'shop-knight-killer', name: 'Knight Killer', type: 'equipment', subType: 'weapon', weaponType: 'dagger', rank: 'B', icon: '🔪', price: 2500, stats: { ATK: 75 }, onHitEffects: [{ type: 'armor', multiplier: 1.25, chance: 1 }] },
+    { id: 'shop-w-dagger-a', name: 'Deathstrike Dagger', type: 'equipment', subType: 'weapon', weaponType: 'dagger', rank: 'A', icon: '🔪', price: 6500, stats: { ATK: 55, per: 11 }, onHitEffects: [{ type: 'poison', damagePerTurn: 10, duration: 3, chance: 0.5 }] },
+    
+    // Bows (Cung) - Ranged, precision-based
+    { id: 'shop-w-bow-d', name: 'Wooden Bow', type: 'equipment', subType: 'weapon', weaponType: 'bow', rank: 'D', icon: '🏹', price: 700, stats: { ATK: 6, per: 3, agi: 2 } },
+    { id: 'shop-w-bow-c', name: 'Ranger\'s Bow', type: 'equipment', subType: 'weapon', weaponType: 'bow', rank: 'C', icon: '🏹', price: 800, stats: { ATK: 16, per: 6, agi: 4 } },
+    { id: 'shop-w-bow-b', name: 'Master Archer\'s Bow', type: 'equipment', subType: 'weapon', weaponType: 'bow', rank: 'B', icon: '🏹', price: 1550, stats: { ATK: 38, per: 9, agi: 7 } },
+    { id: 'shop-w-bow-a', name: 'Celestial Bow', type: 'equipment', subType: 'weapon', weaponType: 'bow', rank: 'A', icon: '🏹', price: 6800, stats: { ATK: 58, per: 14, agi: 10 } },
+    
+    // Gauntlets / Fist Weapons (Găng tay vũ khí) - Martial arts, close combat
+    { id: 'shop-w-gaunt-e', name: 'Leather Knuckles', type: 'equipment', subType: 'weapon', weaponType: 'gauntlet', rank: 'E', icon: '👊', price: 100, stats: { ATK: 1, agi: 1 } },
+    { id: 'shop-w-gaunt-d', name: 'Iron Knuckles', type: 'equipment', subType: 'weapon', weaponType: 'gauntlet', rank: 'D', icon: '👊', price: 900, stats: { ATK: 5, str: 1, agi: 2 } },
+    { id: 'shop-w-gaunt-c', name: 'Steel Gauntlets', type: 'equipment', subType: 'weapon', weaponType: 'gauntlet', rank: 'C', icon: '👊', price: 3500, stats: { ATK: 13, str: 3, agi: 3 } },
+    { id: 'shop-w-gaunt-b', name: 'Dragon Fists', type: 'equipment', subType: 'weapon', weaponType: 'gauntlet', rank: 'B', icon: '👊', price: 1700, stats: { ATK: 32, str: 8, agi: 5 } },
+    { id: 'shop-w-gaunt-a', name: 'Emperor\'s Knuckles', type: 'equipment', subType: 'weapon', weaponType: 'gauntlet', rank: 'A', icon: '👊', price: 7200, stats: { ATK: 52, str: 12, agi: 8 } },
+    
+    // Magic Staff (Quyền Trượng) - Magic-based, INT scaling
+    { id: 'shop-w-staff-e', name: 'Apprentice Staff', type: 'equipment', subType: 'weapon', weaponType: 'staff', rank: 'E', icon: '🔱', price: 120, stats: { ATK: 2, int: 2, mp: 10 } },
+    { id: 'shop-w-staff-d', name: 'Mage Staff', type: 'equipment', subType: 'weapon', weaponType: 'staff', rank: 'D', icon: '🔱', price: 250, stats: { ATK: 6, int: 5, mp: 25 } },
+    { id: 'shop-w-staff-c', name: 'Arcane Rod', type: 'equipment', subType: 'weapon', weaponType: 'staff', rank: 'C', icon: '🔱', price: 400, stats: { ATK: 16, int: 8, mp: 40 } },
+    { id: 'shop-w-staff-b', name: 'Sorcerer\'s Staff', type: 'equipment', subType: 'weapon', weaponType: 'staff', rank: 'B', icon: '🔱', price: 1850, stats: { ATK: 40, int: 15, mp: 70 } },
+    { id: 'shop-w-staff-a', name: 'Grand Magician\'s Rod', type: 'equipment', subType: 'weapon', weaponType: 'staff', rank: 'A', icon: '🔱', price: 7600, stats: { ATK: 62, int: 25, mp: 120 } },
+    
     // Armor
-    { id: 'shop-a1', name: 'Leather Armor', type: 'equipment', subType: 'armor', rank: 'E', icon: '🛡️', price: 150, stats: { hp: 25, defense: 2 } },
-    { id: 'shop-a2', name: 'Iron Armor', type: 'equipment', subType: 'armor', rank: 'D', icon: '🛡️', price: 600, stats: { hp: 50, defense: 4 } },
-    { id: 'shop-a3', name: 'Steel Armor', type: 'equipment', subType: 'armor', rank: 'C', icon: '🛡️', price: 2500, stats: { vit: 3, defense: 8 } },
-    { id: 'shop-a4', name: 'Mithril Armor', type: 'equipment', subType: 'armor', rank: 'B', icon: '🛡️', price: 12000, stats: { vit: 6, defense: 12 } },
-    { id: 'shop-a5', name: 'Divine Armor', type: 'equipment', subType: 'armor', rank: 'A', icon: '🛡️', price: 60000, stats: { vit: 10, defense: 18 } },
-    { id: 'shop-a6', name: 'Artifact Armor', type: 'equipment', subType: 'armor', rank: 'S', icon: '🛡️', price: 250000, stats: { vit: 15, defense: 25 } },
+    { id: 'shop-a1', name: 'Cloth Robe', type: 'equipment', subType: 'armor', rank: 'E', icon: '🛡️', price: 100, stats: { vit: 1 } },
+    { id: 'shop-a2', name: 'Leather Armor', type: 'equipment', subType: 'armor', rank: 'D', icon: '🛡️', price: 800, stats: { vit: 4, damageReduction: 0.02 } },
+    { id: 'shop-a3', name: 'High Knight\'s Chestplate', type: 'equipment', subType: 'armor', rank: 'B', icon: '🛡️', price: 1800, stats: { vit: 10, damageReduction: 0.07 } },
+    
     // Gloves
-    { id: 'shop-g1', name: 'Leather Gloves', type: 'equipment', subType: 'gloves', rank: 'E', icon: '👊', price: 80, stats: { per: 2 } },
-    { id: 'shop-g2', name: 'Iron Gauntlets', type: 'equipment', subType: 'gloves', rank: 'D', icon: '👊', price: 400, stats: { per: 4 } },
-    { id: 'shop-g3', name: 'Steel Gauntlets', type: 'equipment', subType: 'gloves', rank: 'C', icon: '👊', price: 1500, stats: { per: 7 } },
+    { id: 'shop-g1', name: 'Cloth Gloves', type: 'equipment', subType: 'gloves', rank: 'E', icon: '👊', price: 70, stats: { per: 1 } },
+    { id: 'shop-g2', name: 'Leather Gloves', type: 'equipment', subType: 'gloves', rank: 'D', icon: '👊', price: 500, stats: { per: 3 } },
+    { id: 'shop-g3', name: 'Archer\'s Gloves', type: 'equipment', subType: 'gloves', rank: 'C', icon: '👊', price: 3500, stats: { per: 5 } },
+    { id: 'shop-g4', name: 'High Knight\'s Gauntlet', type: 'equipment', subType: 'gloves', rank: 'B', icon: '👊', price: 1200, stats: { per: 7, damageReduction: 0.03 } },
+    
     // Boots
-    { id: 'shop-b1', name: 'Leather Boots', type: 'equipment', subType: 'boots', rank: 'E', icon: '👢', price: 100, stats: { agi: 2 } },
-    { id: 'shop-b2', name: 'Iron Boots', type: 'equipment', subType: 'boots', rank: 'D', icon: '👢', price: 500, stats: { agi: 4 } },
-    { id: 'shop-b3', name: 'Speed Boots', type: 'equipment', subType: 'boots', rank: 'C', icon: '👢', price: 2000, stats: { agi: 7 } },
-    // Accessories
-    { id: 'shop-n1', name: 'Silver Necklace', type: 'equipment', subType: 'necklace', rank: 'E', icon: '⛓️', price: 200, stats: { mp: 10 } },
-    { id: 'shop-n2', name: 'Gold Chain', type: 'equipment', subType: 'necklace', rank: 'D', icon: '⛓️', price: 800, stats: { int: 2 } },
-    { id: 'shop-r1', name: 'Bronze Ring', type: 'equipment', subType: 'ring', rank: 'E', icon: '💍', price: 150, stats: { mp: 10 }, onHitEffect: { type: 'poison', damagePerTurn: 3, duration: 2, chance: 0.2 } },
-    { id: 'shop-r2', name: 'Silver Ring', type: 'equipment', subType: 'ring', rank: 'D', icon: '💍', price: 600, stats: { mp: 20 }, onHitEffect: { type: 'poison', damagePerTurn: 5, duration: 2, chance: 0.25 } }
+    { id: 'shop-b1', name: 'Novice Boots', type: 'equipment', subType: 'boots', rank: 'E', icon: '🥾', price: 90, stats: { agi: 1 } },
+    { id: 'shop-b2', name: 'Leather Boots', type: 'equipment', subType: 'boots', rank: 'D', icon: '🥾', price: 650, stats: { agi: 4 } },
+    { id: 'shop-b3', name: 'Assassin\'s Shoes', type: 'equipment', subType: 'boots', rank: 'B', icon: '🥾', price: 1600, stats: { agi: 10 } },
+    
+    // Necklaces
+    { id: 'shop-n1', name: 'Wooden Pendant', type: 'equipment', subType: 'necklace', rank: 'E', icon: '📿', price: 110, stats: { mp: 5 } },
+    { id: 'shop-n2', name: 'Silver Necklace', type: 'equipment', subType: 'necklace', rank: 'D', icon: '📿', price: 750, stats: { mp: 15 } },
+    { id: 'shop-n3', name: 'Warden\'s Necklace', type: 'equipment', subType: 'necklace', rank: 'B', icon: '📿', price: 1400, stats: { agi: 10 } },
+    
+    // Rings
+    { id: 'shop-r1', name: 'Brass Ring', type: 'equipment', subType: 'ring', rank: 'E', icon: '💍', price: 130, stats: { int: 1 } },
+    { id: 'shop-r2', name: 'Silver Ring', type: 'equipment', subType: 'ring', rank: 'D', icon: '💍', price: 450, stats: { int: 3 } },
+    { id: 'shop-r3', name: 'High Magician\'s Ring', type: 'equipment', subType: 'ring', rank: 'A', icon: '💍', price: 8000, stats: { int: 20 } },
+    
+    // Belts (Thắt lưng) - Direct VIT bonus
+    { id: 'shop-belt-e', name: 'Cloth Belt', type: 'equipment', subType: 'belt', rank: 'E', icon: '🔗', price: 80, stats: { vit: 1 } },
+    { id: 'shop-belt-d', name: 'Leather Belt', type: 'equipment', subType: 'belt', rank: 'D', icon: '🔗', price: 100, stats: { vit: 3 } },
+    { id: 'shop-belt-c', name: 'Steel Belt', type: 'equipment', subType: 'belt', rank: 'C', icon: '🔗', price: 300, stats: { vit: 6 } },
+    { id: 'shop-belt-b', name: 'Knight\'s Belt', type: 'equipment', subType: 'belt', rank: 'B', icon: '🔗', price: 1500, stats: { vit: 12 } },
+    { id: 'shop-belt-a', name: 'Guardian\'s Belt', type: 'equipment', subType: 'belt', rank: 'A', icon: '🔗', price: 7200, stats: { vit: 20 } },
+    { id: 'shop-belt-s', name: 'Divine Belt', type: 'equipment', subType: 'belt', rank: 'S', icon: '🔗', price: 20000, stats: { vit: 30 } }
 ];
 
 // ---------- Shop UI ----------
@@ -1560,11 +1620,13 @@ function createShopModal() {
             <div class="status-title" style="text-align: center; letter-spacing: 8px;">SHOP</div>
             <div class="shop-tabs">
                 <div class="shop-tab active" data-filter="all">🛡️ All</div>
+                <div class="shop-tab" data-filter="helmet">⛑️ Helmets</div>
                 <div class="shop-tab" data-filter="weapon">⚔️ Weapons</div>
                 <div class="shop-tab" data-filter="armor">🛡️ Armor</div>
                 <div class="shop-tab" data-filter="gloves">👊 Gloves</div>
-                <div class="shop-tab" data-filter="boots">👢 Boots</div>
-                <div class="shop-tab" data-filter="necklace">⛓️ Necklaces</div>
+                <div class="shop-tab" data-filter="boots">🥾 Boots</div>
+                <div class="shop-tab" data-filter="necklace">📿 Necklaces</div>
+                <div class="shop-tab" data-filter="belt">🔗 Belts</div>
                 <div class="shop-tab" data-filter="ring">💍 Rings</div>
             </div>
             <div class="shop-items" id="shop-items"></div>
@@ -1704,20 +1766,25 @@ function createBagModal() {
             <div class="bag-content">
                 <div class="equipment-section">
                     <div class="equipment-grid">
-                        <div class="equip-col">
+                        <div class="equip-weapon-row">
                             <div id="equip-weapon" class="equipment-slot" title="Weapon"></div>
-                            <div id="equip-armor" class="equipment-slot" title="Armor"></div>
-                            <div id="equip-gloves" class="equipment-slot" title="Gloves"></div>
-                            <div id="equip-boots" class="equipment-slot" title="Boots"></div>
                         </div>
-                        <div class="equipment-center" id="bag-character-img">
-                            <img src="" alt="Jinwoo" style="max-width:100%;max-height:100%;" />
-                        </div>
-                        <div class="equip-col">
-                            <div id="equip-necklace" class="equipment-slot" title="Necklace"></div>
-                            <div id="equip-belt" class="equipment-slot" title="Belt"></div>
-                            <div id="equip-ring" class="equipment-slot" title="Ring"></div>
-                            <div id="equip-earring" class="equipment-slot" title="Earring"></div>
+                        <div class="equip-main">
+                            <div class="equip-col">
+                                <div id="equip-helmet" class="equipment-slot" title="Helmet (Giáp đầu)"></div>
+                                <div id="equip-armor" class="equipment-slot" title="Armor"></div>
+                                <div id="equip-gloves" class="equipment-slot" title="Gloves"></div>
+                                <div id="equip-boots" class="equipment-slot" title="Boots"></div>
+                            </div>
+                            <div class="equipment-center" id="bag-character-img">
+                                <img src="" alt="Jinwoo" style="max-width:100%;max-height:100%;" />
+                            </div>
+                            <div class="equip-col">
+                                <div id="equip-necklace" class="equipment-slot" title="Necklace"></div>
+                                <div id="equip-belt" class="equipment-slot" title="Belt"></div>
+                                <div id="equip-ring" class="equipment-slot" title="Ring"></div>
+                                <div id="equip-earring" class="equipment-slot" title="Earring"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1749,7 +1816,7 @@ function createBagModal() {
     });
 
     // Allow clicking equipped items to unequip them
-    ['weapon','armor','gloves','boots','necklace','belt','ring','earring'].forEach(slot => {
+    ['helmet','weapon','armor','gloves','boots','necklace','belt','ring','earring'].forEach(slot => {
         const el = modal.querySelector(`#equip-${slot}`);
         if (el) {
             el.addEventListener('click', () => {
@@ -1858,7 +1925,7 @@ function filterInventory(cat) {
 
 function updateEquipmentDisplay() {
     const eq = gameState.player.equipment || {};
-    ['weapon','armor','gloves','boots','necklace','belt','ring','earring'].forEach(slot => {
+    ['helmet','weapon','armor','gloves','boots','necklace','belt','ring','earring'].forEach(slot => {
         const el = document.getElementById(`equip-${slot}`);
         if (el) {
             if (eq[slot]) {
@@ -1875,13 +1942,18 @@ function updateEquipmentDisplay() {
                         effects.push(item.onHitEffects.type);
                     }
                 }
+                // Check for damage reduction
+                if (item.stats && item.stats.damageReduction) {
+                    effects.push(`DMG Reduction -${(item.stats.damageReduction * 100).toFixed(0)}%`);
+                }
                 const effectTooltip = effects.length ? ` | Effect: ${[...new Set(effects)].join(', ')}` : '';
 
                 el.textContent = item.icon || '';
                 el.title = statTooltip ? `${item.name} (${statTooltip}${effectTooltip})` : item.name;
             } else {
                 el.textContent = '';
-                el.title = slot.charAt(0).toUpperCase() + slot.slice(1);
+                const slotLabel = slot === 'helmet' ? 'Helmet (Giáp đầu)' : slot.charAt(0).toUpperCase() + slot.slice(1);
+                el.title = slotLabel;
             }
         }
     });
@@ -3476,9 +3548,20 @@ function performAttack() {
             { EnemyDefense: playerDefense }
         );
 
-        player.hp -= enemyDamageResult.damage;
+        let enemyDamage = enemyDamageResult.damage;
+        
+        // Apply damage reduction from equipped armor/helmet
+        const equipBonus = getEquipmentBonuses();
+        const totalReduction = (equipBonus.damageReduction || 0);
+        const reducedDamage = Math.ceil(enemyDamage * (1 - totalReduction));
+        
+        if (totalReduction > 0) {
+            addBattleLog(`🛡️ Giáp bảo vệ: giảm ${Math.round(totalReduction * 100)}% sát thương`);
+        }
+        
+        player.hp -= reducedDamage;
 
-        addBattleLog(`💢 ${enemy.name} tấn công: ${enemyDamageResult.damage} sát thương`);
+        addBattleLog(`💢 ${enemy.name} tấn công: ${reducedDamage} sát thương`);
 
         if (!checkPlayerDeath()) {
             document.getElementById('battle-attack-btn').disabled = false;
@@ -4080,6 +4163,7 @@ function getEquipmentBonuses() {
         mp: 0,
         ATK: 0,
         defense: 0,
+        damageReduction: 0,
         onHitEffects: []
     };
 
@@ -4465,23 +4549,13 @@ const specialQuestItems = {
         name: "Kasaka's Venom Fang",
         type: 'equipment',
         subType: 'weapon',
+        weaponType: 'dagger',
         rank: 'C',
-        icon: '🗡️',
+        icon: '🔪',
         stats: { ATK: 25 },
         onHitEffects: [
             { type: 'bleed', damagePerTurn: 6, duration: 2, chance: 0.5 },
             { type: 'stun', duration: 1, chance: 0.3 }
-        ]
-    },
-    'Knight Killer': {
-        name: 'Knight Killer',
-        type: 'equipment',
-        subType: 'weapon',
-        rank: 'B',
-        icon: '🗡️',
-        stats: { ATK: 75 },
-        onHitEffects: [
-            { type: 'armor', multiplier: 1.25, chance: 1 }
         ]
     }
 };

@@ -1576,6 +1576,19 @@ body {
 
 .equipment-grid {
     display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+}
+
+.equip-weapon-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.equip-main {
+    display: flex;
     gap: 20px;
     align-items: center;
 }
